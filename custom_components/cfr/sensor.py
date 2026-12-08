@@ -13,7 +13,7 @@ import time
 import random
 
 #import traceback
-
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.sensor import PLATFORM_SCHEMA
 from homeassistant.const import (CONF_NAME, STATE_UNKNOWN)
 from homeassistant.const import (UnitOfTemperature, UnitOfLength, UnitOfSpeed)
@@ -59,6 +59,7 @@ DEFAULT_TIMEOUT = 30
 
 ICON = {TYPE_IDRO : 'mdi:waves', TYPE_PLUVIO : 'mdi:weather-pouring',TYPE_TERMO : 'mdi:thermometer',TYPE_ANEMO :'mdi:weather-windy', TYPE_IGRO : 'mdi:water-percent'}
 UNITS = {TYPE_IDRO : UnitOfLength.METERS, TYPE_PLUVIO : 'mm',TYPE_TERMO : UnitOfTemperature.CELSIUS,TYPE_ANEMO :UnitOfSpeed.METERS_PER_SECOND, TYPE_IGRO : '%'}
+DEVICE_CLASSES = {TYPE_IDRO: SensorDeviceClass.DISTANCE, TYPE_PLUVIO: SensorDeviceClass.PRECIPITATION, TYPE_TERMO: SensorDeviceClass.TEMPERATURE, TYPE_ANEMO: SensorDeviceClass.WIND_SPEED, TYPE_IGRO: SensorDeviceClass.HUMIDITY}
 
 SCAN_INTERVAL = timedelta(minutes=5)
 
@@ -112,6 +113,15 @@ class cfr(Entity):
     def name(self):
         """Return the name of the sensor."""
         return self._name
+
+    @property
+    def unique_id(self):
+        """Return a stable unique ID for this sensor."""
+        return f"cfr_{self._stationID}_{self._type}"
+
+    @property
+    def device_class(self):
+        return DEVICE_CLASSES[self._type]
 
     @property
     def state(self):
@@ -297,5 +307,3 @@ class cfrUpdater:
                 _LOGGER.error('Updater loop unexpectedly ended (station:%s  dataType:%s) restarts in 60 seconds', self._stationID, self._type)
                 _LOGGER.error(repr(e))
                 time.sleep(60)
-
-
